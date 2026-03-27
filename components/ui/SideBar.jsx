@@ -1,8 +1,22 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 
 export default function SideBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [stored, setStored] = useState([]);
+
+  useEffect(() => {
+    const load = () => {
+      const data = JSON.parse(localStorage.getItem("favourites")) || [];
+      setStored(data);
+    };
+
+    load(); // initial load
+
+    window.addEventListener("favourites-updated", load);
+    return () => window.removeEventListener("favourites-updated", load);
+  }, []);
 
   return (
     <>
@@ -37,17 +51,16 @@ export default function SideBar() {
 
         <nav className="mt-6 flex flex-col justify-between h-[85%]">
           <ul className="flex flex-col gap-2">
-            <li>
-              <a>
-                <span>first city</span>
-              </a>
-            </li>
-
-            <li>
-              <a>
-                <span>second city</span>
-              </a>
-            </li>
+            {stored.map((city, index) => (
+              <li key={index}>
+                <Link
+                  href={`/?lat=${city.lat}&lon=${city.lon}&name=${city.name}`}
+                  className="block p-2 hover:bg-white/20 rounded"
+                >
+                  {city.name}
+                </Link>
+              </li>
+            ))}
           </ul>
 
           <div className="px-2">
