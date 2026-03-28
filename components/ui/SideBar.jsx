@@ -1,22 +1,9 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
-export default function SideBar() {
+export default function SideBar({ favorites, isDark, toggleTheme }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [stored, setStored] = useState([]);
-
-  useEffect(() => {
-    const load = () => {
-      const data = JSON.parse(localStorage.getItem("favourites")) || [];
-      setStored(data);
-    };
-
-    load(); // initial load
-
-    window.addEventListener("favourites-updated", load);
-    return () => window.removeEventListener("favourites-updated", load);
-  }, []);
 
   return (
     <>
@@ -51,7 +38,7 @@ export default function SideBar() {
 
         <nav className="mt-6 flex flex-col justify-between h-[85%]">
           <ul className="flex flex-col gap-2">
-            {stored.map((city, index) => (
+            {favorites.map((city, index) => (
               <li key={index}>
                 <Link
                   href={`/?lat=${city.lat}&lon=${city.lon}&name=${city.name}`}
@@ -63,9 +50,16 @@ export default function SideBar() {
             ))}
           </ul>
 
+          <Link href="/" className="px-2 py-2 bg-blue-500 text-white rounded">
+        current location 
+      </Link>
+
           <div className="px-2">
-            <button className="w-full p-3 bg-white/20 hover:bg-white/30 rounded-lg text-sm">
-              Light
+            <button
+              onClick={toggleTheme}
+              className="w-full p-3 bg-white/20 hover:bg-white/30 rounded-lg text-sm"
+            >
+              {isDark ? "Light" : "Dark"}
             </button>
           </div>
         </nav>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
 
 export default function SearchBar() {
   const [city, setCity] = useState("");
@@ -24,18 +25,19 @@ export default function SearchBar() {
         `/?lat=${place.latitude}&lon=${place.longitude}&name=${place.name}`,
       );
     } else {
-      alert("City not found");
+      router.push("/not-found");
     }
+    setCity("");
   };
 
   return (
-    <div className="flex gap-2 mb-4">
+    <div className="flex gap-2 mb-4 dark:text-white">
       <input
         type="text"
         placeholder="Search city..."
         value={city}
         onChange={(e) => setCity(e.target.value)}
-        className="border p-2 rounded w-full"
+        className="border p-2 rounded w-full dark:border-white"
       />
       <button
         onClick={handleSearch}

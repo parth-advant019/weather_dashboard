@@ -3,71 +3,40 @@ import Image from "next/image";
 import DailyChart from "../charts/DailyChart";
 import HourlyChart from "../charts/HourlyChart";
 import WeatherCard from "./WeatherCard";
-import { useQuery } from "@tanstack/react-query";
 import SearchBar from "./SearchBar";
-import { useState } from "react";
 import { getWeatherImage } from "@/lib/weatherImage";
-import { useSearchParams } from "next/navigation";
-import { getLocation, addFavourite } from "@/lib/utils";
 
-export default function Dashboard() {
-  const searchParams = useSearchParams();
+export default function Dashboard({
+  weatherData,
+  coords,
+  addFavorite,
+  favorites,
+}) {
+  const weather = weatherData?.current_weather;
 
-  const lat = searchParams.get("lat");
-  const lon = searchParams.get("lon");
-  const name = searchParams.get("name");
-
-  const searchData =
-    lat && lon ? { lat: Number(lat), lon: Number(lon), name } : null;
-
-  const cityName = searchData?.name || "Current Location Weather";
-
-  const { data: coords, isLoading: locLoading } = useQuery({
-    queryKey: ["location"],
-    queryFn: getLocation,
-  });
-
-  const finalCoords = searchData || coords;
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["weather", finalCoords],
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/weather?lat=${finalCoords.lat}&lon=${finalCoords.lon}`,
-      );
-
-      return res.json();
-    },
-    enabled: !!finalCoords, // only run when coord available
-  });
-
-  if (locLoading) return <p>Getting location...</p>;
-  if (isLoading) return <p>Loading weather...</p>;
-  if (error) return <p>Error loading weather</p>;
-
-  const weather = data?.current_weather;
-
-  console.log("Current Weather:", data?.current_weather);
-  console.log("\nHourly data:\n", data?.hourly);
-  console.log("\nDaily data:\n", data?.daily);
+  // console.log("Current Weather:", data?.current_weather);
+  // console.log("\nHourly data:\n", data?.hourly);
+  // console.log("\nDaily data:\n", data?.daily);
 
   const hourlyData =
-    data?.hourly?.time.slice(0, 24).map((t, i) => ({
+    weatherData?.hourly?.time.slice(0, 24).map((t, i) => ({
       time: t.split("T")[1],
-      temp: data.hourly.temperature_2m[i],
+      temp: weatherData.hourly.temperature_2m[i],
     })) || [];
 
   const dailyData =
-    data?.daily?.time.map((d, i) => ({
+    weatherData?.daily?.time.map((d, i) => ({
       day: d,
-      temp: data.daily.temperature_2m_max[i],
-      code: data.daily.weathercode?.[i],
+      temp: weatherData.daily.temperature_2m_max[i],
+      code: weatherData.daily.weathercode?.[i],
     })) || [];
 
-  const humidity = data?.hourly?.relativehumidity_2m?.[0];
-  const pressure = data?.hourly?.pressure_msl?.[0];
+  const humidity = weatherData?.hourly?.relativehumidity_2m?.[0];
+  const pressure = weatherData?.hourly?.pressure_msl?.[0];
 
   const weatherImage = getWeatherImage(weather?.weathercode);
+
+  const isAlreadyFavorite = favorites?.find((c) => c.name === coords?.name);
 
   return (
     <div className="w-full p-4 space-y-10">
@@ -83,13 +52,17 @@ export default function Dashboard() {
       </div>
 
       <div className="flex flex-row px-1 gap-2">
-        <h2 className="text-xl font-semibold">📍 {cityName}</h2>
-        <button
-          onClick={() => addFavourite(searchData)}
-          className="px-3 py-1 bg-blue-500 text-white rounded"
-        >
-          add Favourite
-        </button>
+        <h2 className="dark:text-white text-xl font-semibold">
+          {coords?.name}
+        </h2>
+        {!isAlreadyFavorite && (
+          <button
+            onClick={() => addFavorite(coords)}
+            className="px-3 py-1 bg-blue-500 text-white rounded"
+          >
+            add Favorite
+          </button>
+        )}
       </div>
 
       {weather && (
